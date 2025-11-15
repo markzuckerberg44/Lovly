@@ -1,0 +1,114 @@
+-- WARNING: This schema is for context only and is not meant to be run.
+-- Table order and constraints may not be valid for execution.
+
+CREATE TABLE public.contraceptive_events (
+  id uuid NOT NULL DEFAULT gen_random_uuid(),
+  user_id uuid NOT NULL,
+  couple_id uuid NOT NULL,
+  event_date date NOT NULL,
+  method text,
+  notes text,
+  created_at timestamp with time zone NOT NULL DEFAULT now(),
+  CONSTRAINT contraceptive_events_pkey PRIMARY KEY (id),
+  CONSTRAINT contraceptive_events_user_id_fkey FOREIGN KEY (user_id) REFERENCES public.profiles(id),
+  CONSTRAINT contraceptive_events_couple_id_fkey FOREIGN KEY (couple_id) REFERENCES public.couples(id)
+);
+CREATE TABLE public.couple_members (
+  id uuid NOT NULL DEFAULT gen_random_uuid(),
+  couple_id uuid NOT NULL,
+  user_id uuid NOT NULL,
+  age_current integer,
+  created_at timestamp with time zone NOT NULL DEFAULT now(),
+  CONSTRAINT couple_members_pkey PRIMARY KEY (id),
+  CONSTRAINT couple_members_couple_id_fkey FOREIGN KEY (couple_id) REFERENCES public.couples(id),
+  CONSTRAINT couple_members_user_id_fkey FOREIGN KEY (user_id) REFERENCES public.profiles(id)
+);
+CREATE TABLE public.couples (
+  id uuid NOT NULL DEFAULT gen_random_uuid(),
+  created_at timestamp with time zone NOT NULL DEFAULT now(),
+  relationship_start_date date,
+  CONSTRAINT couples_pkey PRIMARY KEY (id)
+);
+CREATE TABLE public.cycle_phases (
+  id uuid NOT NULL DEFAULT gen_random_uuid(),
+  user_id uuid NOT NULL,
+  couple_id uuid NOT NULL,
+  phase_type text NOT NULL CHECK (phase_type = ANY (ARRAY['period'::text, 'ovulation'::text])),
+  start_date date NOT NULL,
+  end_date date,
+  created_at timestamp with time zone NOT NULL DEFAULT now(),
+  CONSTRAINT cycle_phases_pkey PRIMARY KEY (id),
+  CONSTRAINT cycle_phases_user_id_fkey FOREIGN KEY (user_id) REFERENCES public.profiles(id),
+  CONSTRAINT cycle_phases_couple_id_fkey FOREIGN KEY (couple_id) REFERENCES public.couples(id)
+);
+CREATE TABLE public.discussions (
+  id uuid NOT NULL DEFAULT gen_random_uuid(),
+  couple_id uuid NOT NULL,
+  started_by_user_id uuid NOT NULL,
+  discussion_date date NOT NULL,
+  main_topic text NOT NULL,
+  reason text NOT NULL,
+  conclusion text,
+  created_at timestamp with time zone NOT NULL DEFAULT now(),
+  CONSTRAINT discussions_pkey PRIMARY KEY (id),
+  CONSTRAINT discussions_couple_id_fkey FOREIGN KEY (couple_id) REFERENCES public.couples(id),
+  CONSTRAINT discussions_started_by_user_id_fkey FOREIGN KEY (started_by_user_id) REFERENCES public.profiles(id)
+);
+CREATE TABLE public.important_events (
+  id uuid NOT NULL DEFAULT gen_random_uuid(),
+  couple_id uuid NOT NULL,
+  title text NOT NULL,
+  event_date date NOT NULL,
+  event_time time without time zone,
+  location text,
+  description text,
+  created_at timestamp with time zone NOT NULL DEFAULT now(),
+  CONSTRAINT important_events_pkey PRIMARY KEY (id),
+  CONSTRAINT important_events_couple_id_fkey FOREIGN KEY (couple_id) REFERENCES public.couples(id)
+);
+CREATE TABLE public.improvement_goals (
+  id uuid NOT NULL DEFAULT gen_random_uuid(),
+  couple_id uuid NOT NULL,
+  user_id uuid NOT NULL,
+  title text NOT NULL,
+  reason text,
+  created_at timestamp with time zone NOT NULL DEFAULT now(),
+  CONSTRAINT improvement_goals_pkey PRIMARY KEY (id),
+  CONSTRAINT improvement_goals_couple_id_fkey FOREIGN KEY (couple_id) REFERENCES public.couples(id),
+  CONSTRAINT improvement_goals_user_id_fkey FOREIGN KEY (user_id) REFERENCES public.profiles(id)
+);
+CREATE TABLE public.intimacy_events (
+  id uuid NOT NULL DEFAULT gen_random_uuid(),
+  couple_id uuid NOT NULL,
+  created_by_user_id uuid NOT NULL,
+  event_date date NOT NULL,
+  used_condom boolean NOT NULL,
+  notes text,
+  created_at timestamp with time zone NOT NULL DEFAULT now(),
+  CONSTRAINT intimacy_events_pkey PRIMARY KEY (id),
+  CONSTRAINT intimacy_events_couple_id_fkey FOREIGN KEY (couple_id) REFERENCES public.couples(id),
+  CONSTRAINT intimacy_events_created_by_user_id_fkey FOREIGN KEY (created_by_user_id) REFERENCES public.profiles(id)
+);
+CREATE TABLE public.profiles (
+  id uuid NOT NULL,
+  display_name text,
+  gender text CHECK (gender = ANY (ARRAY['male'::text, 'female'::text, 'other'::text])),
+  invite_code text UNIQUE,
+  created_at timestamp with time zone NOT NULL DEFAULT now(),
+  CONSTRAINT profiles_pkey PRIMARY KEY (id),
+  CONSTRAINT profiles_id_fkey FOREIGN KEY (id) REFERENCES auth.users(id)
+);
+CREATE TABLE public.todo_items (
+  id uuid NOT NULL DEFAULT gen_random_uuid(),
+  couple_id uuid NOT NULL,
+  created_by_user_id uuid NOT NULL,
+  title text NOT NULL,
+  description text,
+  target_date date,
+  target_time time without time zone,
+  completed boolean NOT NULL DEFAULT false,
+  created_at timestamp with time zone NOT NULL DEFAULT now(),
+  CONSTRAINT todo_items_pkey PRIMARY KEY (id),
+  CONSTRAINT todo_items_couple_id_fkey FOREIGN KEY (couple_id) REFERENCES public.couples(id),
+  CONSTRAINT todo_items_created_by_user_id_fkey FOREIGN KEY (created_by_user_id) REFERENCES public.profiles(id)
+);

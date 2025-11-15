@@ -2,178 +2,219 @@
 // AUTH SYSTEM - LOGIN & SIGNUP
 // ========================================
 
-// Get DOM elements
-const loginContainer = document.getElementById('loginContainer');
-const signupContainer = document.getElementById('signupContainer');
-const showSignupBtn = document.getElementById('showSignup');
-const showLoginBtn = document.getElementById('showLogin');
-const loginForm = document.getElementById('loginForm');
-const signupForm = document.getElementById('signupForm');
-const loginError = document.getElementById('loginError');
-const signupError = document.getElementById('signupError');
+// Wait for DOM to be ready
+document.addEventListener('DOMContentLoaded', async () => {
+    // Get Supabase client from config.js
+    const supabase = window.supabaseClient;
+    
+    // Check if user is already logged in
+    const { data: { session } } = await supabase.auth.getSession();
+    if (session) {
+        // User is logged in, redirect to home
+        window.location.href = 'home.html';
+        return;
+    }
 
-// Gender selection functionality
-const genderOptions = document.querySelectorAll('.gender-option');
-genderOptions.forEach(option => {
-    option.addEventListener('click', function() {
-        genderOptions.forEach(opt => opt.classList.remove('selected'));
-        this.classList.add('selected');
-        this.querySelector('input[type="radio"]').checked = true;
+    // Get DOM elements
+    const loginContainer = document.getElementById('loginContainer');
+    const signupContainer = document.getElementById('signupContainer');
+    const showSignupBtn = document.getElementById('showSignup');
+    const showLoginBtn = document.getElementById('showLogin');
+    const loginForm = document.getElementById('loginForm');
+    const signupForm = document.getElementById('signupForm');
+    const loginError = document.getElementById('loginError');
+    const signupError = document.getElementById('signupError');
+
+    // Gender selection functionality
+    const genderOptions = document.querySelectorAll('.gender-option');
+    genderOptions.forEach(option => {
+        option.addEventListener('click', function() {
+            genderOptions.forEach(opt => opt.classList.remove('selected'));
+            this.classList.add('selected');
+            this.querySelector('input[type="radio"]').checked = true;
+        });
     });
-});
 
-// Toggle between login and signup
-showSignupBtn.addEventListener('click', (e) => {
-    e.preventDefault();
-    loginContainer.classList.add('hidden');
-    signupContainer.classList.remove('hidden');
-    clearErrors();
-});
+    // Toggle between login and signup
+    showSignupBtn.addEventListener('click', (e) => {
+        e.preventDefault();
+        loginContainer.classList.add('hidden');
+        signupContainer.classList.remove('hidden');
+        clearErrors();
+    });
 
-showLoginBtn.addEventListener('click', (e) => {
-    e.preventDefault();
-    signupContainer.classList.add('hidden');
-    loginContainer.classList.remove('hidden');
-    clearErrors();
-});
-
-// Login form submission
-loginForm.addEventListener('submit', async (e) => {
-    e.preventDefault();
-    
-    const email = document.getElementById('loginEmail').value;
-    const password = document.getElementById('loginPassword').value;
-    const submitBtn = loginForm.querySelector('.btn-primary');
-    
-    // Validation
-    if (!email || !password) {
-        showError(loginError, 'Por favor completa todos los campos');
-        return;
-    }
-    
-    // Show loading
-    submitBtn.classList.add('loading');
-    submitBtn.disabled = true;
-    clearErrors();
-    
-    try {
-        // TODO: Implement Supabase authentication
-        // const { data, error } = await supabase.auth.signInWithPassword({
-        //     email: email,
-        //     password: password
-        // });
-        
-        // Simulate API call (remove when implementing real auth)
-        await simulateAPICall();
-        
-        // For now, simulate successful login
-        console.log('Login successful:', { email });
-        
-        // TODO: Redirect to home page after successful login
-        alert('Login exitoso! (Implementar redirección)');
-        
-    } catch (error) {
-        showError(loginError, 'Error al iniciar sesión. Verifica tus credenciales.');
-        console.error('Login error:', error);
-    } finally {
-        submitBtn.classList.remove('loading');
-        submitBtn.disabled = false;
-    }
-});
-
-// Signup form submission
-signupForm.addEventListener('submit', async (e) => {
-    e.preventDefault();
-    
-    const name = document.getElementById('signupName').value;
-    const email = document.getElementById('signupEmail').value;
-    const password = document.getElementById('signupPassword').value;
-    const confirmPassword = document.getElementById('signupConfirmPassword').value;
-    const gender = document.querySelector('input[name="gender"]:checked')?.value;
-    const submitBtn = signupForm.querySelector('.btn-primary');
-    
-    // Validation
-    if (!name || !email || !password || !confirmPassword || !gender) {
-        showError(signupError, 'Por favor completa todos los campos');
-        return;
-    }
-    
-    if (password !== confirmPassword) {
-        showError(signupError, 'Las contraseñas no coinciden');
-        return;
-    }
-    
-    if (password.length < 6) {
-        showError(signupError, 'La contraseña debe tener al menos 6 caracteres');
-        return;
-    }
-    
-    // Show loading
-    submitBtn.classList.add('loading');
-    submitBtn.disabled = true;
-    clearErrors();
-    
-    try {
-        // TODO: Implement Supabase signup
-        // const { data, error } = await supabase.auth.signUp({
-        //     email: email,
-        //     password: password,
-        //     options: {
-        //         data: {
-        //             full_name: name,
-        //             gender: gender
-        //         }
-        //     }
-        // });
-        
-        // Simulate API call (remove when implementing real auth)
-        await simulateAPICall();
-        
-        // For now, simulate successful signup
-        console.log('Signup successful:', { name, email, gender });
-        
-        // TODO: Create profile in database through API
-        // TODO: Redirect to onboarding or home page
-        alert(`Cuenta creada exitosamente para ${name} (${gender === 'male' ? 'Hombre' : 'Mujer'})! (Implementar redirección)`);
-        
-        // Show login form
+    showLoginBtn.addEventListener('click', (e) => {
+        e.preventDefault();
         signupContainer.classList.add('hidden');
         loginContainer.classList.remove('hidden');
-        signupForm.reset();
-        genderOptions.forEach(opt => opt.classList.remove('selected'));
+        clearErrors();
+    });
+
+    // Login form submission
+    loginForm.addEventListener('submit', async (e) => {
+        e.preventDefault();
         
-    } catch (error) {
-        showError(signupError, 'Error al crear la cuenta. Intenta de nuevo.');
-        console.error('Signup error:', error);
-    } finally {
-        submitBtn.classList.remove('loading');
-        submitBtn.disabled = false;
+        const email = document.getElementById('loginEmail').value.trim();
+        const password = document.getElementById('loginPassword').value;
+        const submitBtn = loginForm.querySelector('.btn-primary');
+        
+        // Validation
+        if (!email || !password) {
+            showError(loginError, 'Por favor completa todos los campos');
+            return;
+        }
+        
+        // Show loading
+        submitBtn.classList.add('loading');
+        submitBtn.disabled = true;
+        clearErrors();
+        
+        try {
+            // Authenticate with Supabase
+            const { data, error } = await supabase.auth.signInWithPassword({
+                email: email,
+                password: password
+            });
+            
+            if (error) throw error;
+            
+            console.log('Login successful:', data.user);
+            
+            // Redirect to home page
+            window.location.href = 'home.html';
+            
+        } catch (error) {
+            console.error('Login error:', error);
+            
+            if (error.message.includes('Invalid login credentials')) {
+                showError(loginError, 'Email o contraseña incorrectos');
+            } else if (error.message.includes('Email not confirmed')) {
+                showError(loginError, 'Por favor confirma tu email antes de iniciar sesión');
+            } else {
+                showError(loginError, 'Error al iniciar sesión. Intenta de nuevo.');
+            }
+        } finally {
+            submitBtn.classList.remove('loading');
+            submitBtn.disabled = false;
+        }
+    });
+
+    // Signup form submission
+    signupForm.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        
+        const name = document.getElementById('signupName').value.trim();
+        const email = document.getElementById('signupEmail').value.trim();
+        const password = document.getElementById('signupPassword').value;
+        const confirmPassword = document.getElementById('signupConfirmPassword').value;
+        const gender = document.querySelector('input[name="gender"]:checked')?.value;
+        const submitBtn = signupForm.querySelector('.btn-primary');
+        
+        // Validation
+        if (!name || !email || !password || !confirmPassword || !gender) {
+            showError(signupError, 'Por favor completa todos los campos');
+            return;
+        }
+        
+        if (password !== confirmPassword) {
+            showError(signupError, 'Las contraseñas no coinciden');
+            return;
+        }
+        
+        if (password.length < 6) {
+            showError(signupError, 'La contraseña debe tener al menos 6 caracteres');
+            return;
+        }
+        
+        // Show loading
+        submitBtn.classList.add('loading');
+        submitBtn.disabled = true;
+        clearErrors();
+        
+        try {
+            // Step 1: Sign up user with Supabase Auth
+            const { data: authData, error: authError } = await supabase.auth.signUp({
+                email: email,
+                password: password,
+                options: {
+                    data: {
+                        display_name: name,
+                        gender: gender
+                    }
+                }
+            });
+            
+            if (authError) throw authError;
+            
+            console.log('User created:', authData.user);
+            
+            // Step 2: Generate unique invite code
+            const inviteCode = generateInviteCode();
+            
+            // Step 3: Create profile in profiles table
+            const { error: profileError } = await supabase
+                .from('profiles')
+                .insert({
+                    id: authData.user.id,
+                    display_name: name,
+                    gender: gender,
+                    invite_code: inviteCode
+                });
+            
+            if (profileError) throw profileError;
+            
+            console.log('Profile created successfully');
+            
+            // Success message
+            alert(`¡Cuenta creada exitosamente, ${name}!\n\nTu código de invitación: ${inviteCode}\n\nRevisa tu email para confirmar tu cuenta.`);
+            
+            // Show login form
+            signupContainer.classList.add('hidden');
+            loginContainer.classList.remove('hidden');
+            signupForm.reset();
+            genderOptions.forEach(opt => opt.classList.remove('selected'));
+            
+        } catch (error) {
+            console.error('Signup error:', error);
+            
+            if (error.message.includes('already registered')) {
+                showError(signupError, 'Este email ya está registrado');
+            } else if (error.message.includes('invalid email')) {
+                showError(signupError, 'Email inválido');
+            } else if (error.code === '23505') {
+                // Duplicate key error (invite_code might already exist)
+                showError(signupError, 'Error al generar código único. Intenta de nuevo.');
+            } else {
+                showError(signupError, 'Error al crear la cuenta. Intenta de nuevo.');
+            }
+        } finally {
+            submitBtn.classList.remove('loading');
+            submitBtn.disabled = false;
+        }
+    });
+
+    // Helper functions
+    function showError(element, message) {
+        element.textContent = message;
+        element.classList.add('show');
+        
+        setTimeout(() => {
+            element.classList.remove('show');
+        }, 5000);
+    }
+
+    function clearErrors() {
+        loginError.classList.remove('show');
+        signupError.classList.remove('show');
+    }
+
+    function generateInviteCode() {
+        // Generate a unique 8-character code (letters and numbers)
+        const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
+        let code = '';
+        for (let i = 0; i < 8; i++) {
+            code += chars.charAt(Math.floor(Math.random() * chars.length));
+        }
+        return code;
     }
 });
-
-// Helper functions
-function showError(element, message) {
-    element.textContent = message;
-    element.classList.add('show');
-    
-    setTimeout(() => {
-        element.classList.remove('show');
-    }, 5000);
-}
-
-function clearErrors() {
-    loginError.classList.remove('show');
-    signupError.classList.remove('show');
-}
-
-function simulateAPICall() {
-    return new Promise(resolve => setTimeout(resolve, 1000));
-}
-
-// ========================================
-// TODO: Initialize Supabase client
-// ========================================
-// import { createClient } from '@supabase/supabase-js'
-// const supabaseUrl = 'YOUR_SUPABASE_URL'
-// const supabaseKey = 'YOUR_SUPABASE_KEY'
-// const supabase = createClient(supabaseUrl, supabaseKey)
