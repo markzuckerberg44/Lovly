@@ -25,6 +25,45 @@ document.addEventListener('DOMContentLoaded', async () => {
     const loginError = document.getElementById('loginError');
     const signupError = document.getElementById('signupError');
 
+    // Custom Modal Functions
+    function showModal(title, message, buttons) {
+        const modal = document.getElementById('customModal');
+        const modalTitle = document.getElementById('modalTitle');
+        const modalMessage = document.getElementById('modalMessage');
+        const modalButtons = document.getElementById('modalButtons');
+        
+        modalTitle.textContent = title;
+        modalMessage.textContent = message;
+        modalButtons.innerHTML = '';
+        
+        buttons.forEach(btn => {
+            const button = document.createElement('button');
+            button.textContent = btn.text;
+            button.className = btn.className;
+            button.onclick = () => {
+                hideModal();
+                if (btn.onClick) btn.onClick();
+            };
+            modalButtons.appendChild(button);
+        });
+        
+        modal.classList.remove('hidden');
+    }
+    
+    function hideModal() {
+        document.getElementById('customModal').classList.add('hidden');
+    }
+    
+    function showAlert(message) {
+        showModal('Cuenta Creada', message, [
+            {
+                text: 'Aceptar',
+                className: 'flex-1 py-3 bg-pink-500 text-white rounded-xl font-semibold hover:bg-pink-600 transition-colors',
+                onClick: null
+            }
+        ]);
+    }
+
     // Gender selection functionality
     const genderOptions = document.querySelectorAll('.gender-option');
     genderOptions.forEach(option => {
@@ -56,7 +95,7 @@ document.addEventListener('DOMContentLoaded', async () => {
         
         const email = document.getElementById('loginEmail').value.trim();
         const password = document.getElementById('loginPassword').value;
-        const submitBtn = loginForm.querySelector('.btn-primary');
+        const submitBtn = e.target.querySelector('button[type="submit"]');
         
         // Validation
         if (!email || !password) {
@@ -65,8 +104,10 @@ document.addEventListener('DOMContentLoaded', async () => {
         }
         
         // Show loading
-        submitBtn.classList.add('loading');
-        submitBtn.disabled = true;
+        if (submitBtn) {
+            submitBtn.classList.add('btn-loading');
+            submitBtn.disabled = true;
+        }
         clearErrors();
         
         try {
@@ -94,8 +135,10 @@ document.addEventListener('DOMContentLoaded', async () => {
                 showError(loginError, 'Error al iniciar sesión. Intenta de nuevo.');
             }
         } finally {
-            submitBtn.classList.remove('loading');
-            submitBtn.disabled = false;
+            if (submitBtn) {
+                submitBtn.classList.remove('btn-loading');
+                submitBtn.disabled = false;
+            }
         }
     });
 
@@ -108,7 +151,7 @@ document.addEventListener('DOMContentLoaded', async () => {
         const password = document.getElementById('signupPassword').value;
         const confirmPassword = document.getElementById('signupConfirmPassword').value;
         const gender = document.querySelector('input[name="gender"]:checked')?.value;
-        const submitBtn = signupForm.querySelector('.btn-primary');
+        const submitBtn = e.target.querySelector('button[type="submit"]');
         
         // Validation
         if (!name || !email || !password || !confirmPassword || !gender) {
@@ -127,8 +170,10 @@ document.addEventListener('DOMContentLoaded', async () => {
         }
         
         // Show loading
-        submitBtn.classList.add('loading');
-        submitBtn.disabled = true;
+        if (submitBtn) {
+            submitBtn.classList.add('btn-loading');
+            submitBtn.disabled = true;
+        }
         clearErrors();
         
         try {
@@ -166,7 +211,7 @@ document.addEventListener('DOMContentLoaded', async () => {
             console.log('Profile created successfully');
             
             // Success message
-            alert(`¡Cuenta creada exitosamente, ${name}!\n\nTu código de invitación: ${inviteCode}\n\nRevisa tu email para confirmar tu cuenta.`);
+            showAlert(`¡Cuenta creada exitosamente, ${name}!\n\nTu código de invitación: ${inviteCode}\n\nRevisa tu email para confirmar tu cuenta.`);
             
             // Show login form
             signupContainer.classList.add('hidden');
@@ -188,24 +233,26 @@ document.addEventListener('DOMContentLoaded', async () => {
                 showError(signupError, 'Error al crear la cuenta. Intenta de nuevo.');
             }
         } finally {
-            submitBtn.classList.remove('loading');
-            submitBtn.disabled = false;
+            if (submitBtn) {
+                submitBtn.classList.remove('btn-loading');
+                submitBtn.disabled = false;
+            }
         }
     });
 
     // Helper functions
     function showError(element, message) {
         element.textContent = message;
-        element.classList.add('show');
+        element.classList.remove('hidden');
         
         setTimeout(() => {
-            element.classList.remove('show');
+            element.classList.add('hidden');
         }, 5000);
     }
 
     function clearErrors() {
-        loginError.classList.remove('show');
-        signupError.classList.remove('show');
+        loginError.classList.add('hidden');
+        signupError.classList.add('hidden');
     }
 
     function generateInviteCode() {
