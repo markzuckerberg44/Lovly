@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lovly - App para Parejas</title>
+    <link rel="stylesheet" href="assets/css/styles.css">
+</head>
+<body>
+    <!-- Login Form -->
+    <div class="auth-container" id="loginContainer">
+        <div class="logo-container">
+            <img src="assets/img/lovlylogo.png" alt="Lovly Logo">
+        </div>
+        
+        <h1 class="auth-title">Bienvenido a Lovly</h1>
+        <p class="auth-subtitle">Inicia sesión para continuar</p>
+        
+        <div class="error-message" id="loginError"></div>
+        
+        <form id="loginForm">
+            <div class="form-group">
+                <label for="loginEmail">Correo electrónico</label>
+                <input type="email" id="loginEmail" placeholder="tu@email.com" required>
+            </div>
+            
+            <div class="form-group">
+                <label for="loginPassword">Contraseña</label>
+                <input type="password" id="loginPassword" placeholder="••••••••" required>
+            </div>
+            
+            <button type="submit" class="btn-primary">Iniciar Sesión</button>
+        </form>
+        
+        <div class="auth-switch">
+            ¿No tienes cuenta? <a href="#" id="showSignup">Regístrate aquí</a>
+        </div>
+    </div>
+
+    <!-- Signup Form -->
+    <div class="auth-container hidden" id="signupContainer">
+        <div class="logo-container">
+            <img src="assets/img/lovlylogo.png" alt="Lovly Logo">
+        </div>
+        
+        <h1 class="auth-title">Crear Cuenta</h1>
+        <p class="auth-subtitle">Únete a Lovly con tu pareja</p>
+        
+        <div class="error-message" id="signupError"></div>
+        
+        <form id="signupForm">
+            <div class="form-group">
+                <label for="signupName">Nombre completo</label>
+                <input type="text" id="signupName" placeholder="Tu nombre" required>
+            </div>
+            
+            <div class="form-group">
+                <label for="signupEmail">Correo electrónico</label>
+                <input type="email" id="signupEmail" placeholder="tu@email.com" required>
+            </div>
+            
+            <div class="form-group">
+                <label for="signupPassword">Contraseña</label>
+                <input type="password" id="signupPassword" placeholder="Mínimo 6 caracteres" required minlength="6">
+            </div>
+            
+            <div class="form-group">
+                <label for="signupConfirmPassword">Confirmar contraseña</label>
+                <input type="password" id="signupConfirmPassword" placeholder="Repite tu contraseña" required minlength="6">
+            </div>
+            
+            <div class="form-group">
+                <label>Género</label>
+                <div class="gender-selection">
+                    <label class="gender-option" for="genderMale">
+                        <input type="radio" name="gender" id="genderMale" value="male" required>
+                        <div class="gender-icon">
+                            <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <circle cx="10" cy="14" r="6"></circle>
+                                <path d="M14 4l6 0 0 6"></path>
+                                <path d="M20 4l-6 6"></path>
+                            </svg>
+                        </div>
+                        <span class="gender-label">Hombre</span>
+                    </label>
+                    <label class="gender-option" for="genderFemale">
+                        <input type="radio" name="gender" id="genderFemale" value="female" required>
+                        <div class="gender-icon">
+                            <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <circle cx="12" cy="8" r="6"></circle>
+                                <path d="M12 14v6"></path>
+                                <path d="M9 19h6"></path>
+                            </svg>
+                        </div>
+                        <span class="gender-label">Mujer</span>
+                    </label>
+                </div>
+            </div>
+            
+            <button type="submit" class="btn-primary">Crear Cuenta</button>
+        </form>
+        
+        <div class="auth-switch">
+            ¿Ya tienes cuenta? <a href="#" id="showLogin">Inicia sesión</a>
+        </div>
+    </div>
+
+    <script src="js/main.js"></script>
+</body>
+</html>
