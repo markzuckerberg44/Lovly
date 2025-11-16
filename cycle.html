@@ -20,9 +20,26 @@
         .modal-content {
             animation: fadeIn 0.2s ease-out;
         }
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+        .spinner {
+            animation: spin 1s linear infinite;
+        }
     </style>
 </head>
 <body class="min-h-screen bg-gradient-to-b from-pink-50 via-pink-50 to-pink-100">
+    <!-- Loading Spinner -->
+    <div id="loadingSpinner" class="hidden fixed inset-0 bg-black bg-opacity-50 z-[300] flex items-center justify-center">
+        <div class="bg-white rounded-2xl p-6 shadow-2xl flex flex-col items-center gap-3">
+            <svg class="spinner w-12 h-12 text-pink-500" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+            </svg>
+            <p class="text-gray-700 font-medium">Cargando...</p>
+        </div>
+    </div>
+
     <!-- Custom Modal -->
     <div id="customModal" class="hidden fixed inset-0 bg-black bg-opacity-50 z-[200] flex items-center justify-center p-4">
         <div class="modal-content bg-white rounded-2xl max-w-sm w-full p-6 shadow-2xl">
@@ -127,9 +144,33 @@
             </button>
         </div>
 
-        <!-- Calendar -->
-        <div class="bg-gray-200 rounded-2xl p-5 max-w-lg mx-auto min-h-[300px] flex items-center justify-center">
-            <span class="text-gray-500 text-sm">calendario</span>
+        <!-- Event History -->
+        <div class="max-w-lg mx-auto">
+            <!-- Filters -->
+            <div class="mb-4">
+                <h3 class="text-lg font-semibold text-gray-800 mb-3">Historial de Registros</h3>
+                <div class="flex gap-2 overflow-x-auto pb-2">
+                    <button data-filter="ovulation" class="filter-btn flex-shrink-0 px-4 py-2 bg-pink-500 text-white rounded-lg text-sm font-medium transition-all hover:bg-pink-600 active:scale-95">
+                        Ovulación
+                    </button>
+                    <button data-filter="period" class="filter-btn flex-shrink-0 px-4 py-2 bg-white text-gray-700 rounded-lg text-sm font-medium transition-all hover:bg-gray-100 active:scale-95">
+                        Periodo
+                    </button>
+                    <button data-filter="intimacy" class="filter-btn flex-shrink-0 px-4 py-2 bg-white text-gray-700 rounded-lg text-sm font-medium transition-all hover:bg-gray-100 active:scale-95">
+                        Intimidad
+                    </button>
+                    <button data-filter="contraceptive" class="filter-btn flex-shrink-0 px-4 py-2 bg-white text-gray-700 rounded-lg text-sm font-medium transition-all hover:bg-gray-100 active:scale-95">
+                        Anticonceptivo
+                    </button>
+                </div>
+            </div>
+            
+            <!-- Events List -->
+            <div id="eventsContainer" class="space-y-3">
+                <div class="bg-white/50 rounded-xl p-4 text-center text-gray-500 text-sm">
+                    Cargando historial...
+                </div>
+            </div>
         </div>
 
         <!-- Active Phases Section -->

@@ -125,6 +125,11 @@ async function getActivePhases() {
     return await apiRequest('/cycle/active', 'GET');
 }
 
+// Get all phases history (ovulation and period)
+async function getAllPhases() {
+    return await apiRequest('/cycle/all', 'GET');
+}
+
 // Close active ovulation
 async function closeActiveOvulation(endDate) {
     return await apiRequest('/cycle/active/ovulation/close', 'PATCH', {
@@ -160,24 +165,37 @@ async function registerPeriod(startDate) {
     });
 }
 
-// Register contraceptive (TODO: implement when ready)
-async function registerContraceptive(date, type, notes) {
-    // TODO: Update endpoint when available
-    return await apiRequest('/contraceptive-events', 'POST', {
-        date,
-        type,
-        notes
+// Register contraceptive event
+async function registerContraceptive(eventDate, method, notes = null) {
+    const body = {
+        eventDate: eventDate,
+        method: method
+    };
+    
+    if (notes) {
+        body.notes = notes;
+    }
+    
+    return await apiRequest('/contraceptive-events', 'POST', body);
+}
+
+// Get contraceptive events
+async function getContraceptiveEvents() {
+    return await apiRequest('/contraceptive-events', 'GET');
+}
+
+// Register intimacy
+async function registerIntimacy(eventDate, usedCondom, notes) {
+    return await apiRequest('/intimacy-events', 'POST', {
+        eventDate,
+        usedCondom: usedCondom === 'yes',
+        notes: notes || null
     });
 }
 
-// Register intimacy (TODO: implement when ready)
-async function registerIntimacy(date, usedCondom, notes) {
-    // TODO: Update endpoint when available
-    return await apiRequest('/intimacy-events', 'POST', {
-        date,
-        used_condom: usedCondom === 'yes',
-        notes
-    });
+// Get intimacy events
+async function getIntimacyEvents() {
+    return await apiRequest('/intimacy-events', 'GET');
 }
 
 // Export functions to window object for global access
@@ -186,10 +204,13 @@ window.api = {
     registerToBackend,
     logoutFromBackend,
     getActivePhases,
+    getAllPhases,
     closeActiveOvulation,
     closeActivePeriod,
     registerOvulation,
     registerPeriod,
     registerContraceptive,
-    registerIntimacy
+    getContraceptiveEvents,
+    registerIntimacy,
+    getIntimacyEvents
 };

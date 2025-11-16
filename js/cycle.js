@@ -2,6 +2,22 @@
 // CYCLE & WELLNESS PAGE
 // ========================================
 
+// Loading spinner functions
+function showLoading() {
+    document.getElementById('loadingSpinner').classList.remove('hidden');
+}
+
+function hideLoading() {
+    document.getElementById('loadingSpinner').classList.add('hidden');
+}
+
+// Function to format date (global)
+function formatDate(dateString) {
+    const date = new Date(dateString + 'T00:00:00');
+    return date.toLocaleDateString('es-ES', { year: 'numeric', month: 'long', day: 'numeric' });
+}
+
+// Page initialization
 document.addEventListener('DOMContentLoaded', async () => {
     const supabase = window.supabaseClient;
     
@@ -220,12 +236,6 @@ document.addEventListener('DOMContentLoaded', async () => {
         }
     }
     
-    // Function to format date
-    function formatDate(dateString) {
-        const date = new Date(dateString);
-        return date.toLocaleDateString('es-ES', { year: 'numeric', month: 'long', day: 'numeric' });
-    }
-    
     // Function to handle closing a phase
     window.handleClosePhase = async function(phaseType, startDate) {
         showFormModal(`Finalizar ${phaseType === 'ovulation' ? 'Ovulación' : 'Periodo'}`, [
@@ -245,6 +255,7 @@ document.addEventListener('DOMContentLoaded', async () => {
                     return;
                 }
                 
+                showLoading();
                 let response;
                 if (phaseType === 'ovulation') {
                     response = await window.api.closeActiveOvulation(formData.endDate);
@@ -253,11 +264,13 @@ document.addEventListener('DOMContentLoaded', async () => {
                 }
                 
                 console.log('Phase closed successfully:', response);
-                showAlert(`${phaseType === 'ovulation' ? 'Ovulación' : 'Periodo'} finalizado correctamente`);
                 
                 // Reload active phases
                 await loadActivePhases();
+                hideLoading();
+                showAlert(`${phaseType === 'ovulation' ? 'Ovulación' : 'Periodo'} finalizado correctamente`);
             } catch (error) {
+                hideLoading();
                 console.error(`Error closing ${phaseType}:`, error);
                 
                 if (error.message.includes('No hay')) {
@@ -322,59 +335,6 @@ document.addEventListener('DOMContentLoaded', async () => {
         }
     }
     
-    // Function to format date
-    function formatDate(dateString) {
-        const date = new Date(dateString + 'T00:00:00');
-        return date.toLocaleDateString('es-ES', { year: 'numeric', month: 'long', day: 'numeric' });
-    }
-    
-    // Function to handle closing a phase
-    window.handleClosePhase = async function(phaseType, startDate) {
-        showFormModal(`Finalizar ${phaseType === 'ovulation' ? 'Ovulación' : 'Periodo'}`, [
-            {
-                label: 'Fecha de finalización',
-                type: 'date',
-                name: 'endDate',
-                required: true
-            }
-        ], async (formData) => {
-            try {
-                console.log(`Closing ${phaseType} with end date:`, formData.endDate);
-                
-                // Validate end date is after start date
-                if (new Date(formData.endDate) < new Date(startDate)) {
-                    showAlert('La fecha de finalización no puede ser anterior a la fecha de inicio.');
-                    return;
-                }
-                
-                let response;
-                if (phaseType === 'ovulation') {
-                    response = await window.api.closeActiveOvulation(formData.endDate);
-                } else {
-                    response = await window.api.closeActivePeriod(formData.endDate);
-                }
-                
-                console.log('Phase closed successfully:', response);
-                showAlert(`${phaseType === 'ovulation' ? 'Ovulación' : 'Periodo'} finalizado correctamente`);
-                
-                // Reload active phases
-                await loadActivePhases();
-            } catch (error) {
-                console.error(`Error closing ${phaseType}:`, error);
-                
-                if (error.message.includes('No hay')) {
-                    showAlert(`No tienes ${phaseType === 'ovulation' ? 'una ovulación activa' : 'un periodo activo'} para cerrar`);
-                } else if (error.message.includes('fecha de fin')) {
-                    showAlert('La fecha de finalización no puede ser anterior a la fecha de inicio.');
-                } else if (error.message.includes('Unauthorized') || error.message.includes('401')) {
-                    showAlert('Tu sesión ha expirado. Por favor cierra sesión y vuelve a iniciar sesión.');
-                } else {
-                    showAlert('Error: ' + error.message);
-                }
-            }
-        });
-    };
-    
     // TODO: Load actual cycle data from APIs
     // TODO: Implement calendar functionality
     
@@ -392,8 +352,10 @@ document.addEventListener('DOMContentLoaded', async () => {
                 }
                 
                 // Check for active phases
+                showLoading();
                 console.log('Verificando fases activas...');
                 const activePhases = await window.api.getActivePhases();
+                hideLoading();
                 console.log('Active phases:', activePhases);
                 
                 if (activePhases.hasActiveOvulation) {
@@ -416,17 +378,17 @@ document.addEventListener('DOMContentLoaded', async () => {
                     }
                 ], async (formData) => {
                     try {
+                        showLoading();
                         console.log('Sending ovulation data:', formData);
                         const response = await window.api.registerOvulation(formData.startDate);
                         console.log('Ovulation registered successfully:', response);
+                        
+                        // Reload active phases to show the new one
+                        await loadActivePhases();
+                        hideLoading();
                         showAlert('Ovulación registrada correctamente');
-                        
-                        // Reload active phases to show the new one
-                        await loadActivePhases();
-                        
-                        // Reload active phases to show the new one
-                        await loadActivePhases();
                     } catch (error) {
+                        hideLoading();
                         console.error('Error registering ovulation:', error);
                         
                         if (error.message.includes('Unauthorized') || error.message.includes('401')) {
@@ -437,6 +399,7 @@ document.addEventListener('DOMContentLoaded', async () => {
                     }
                 });
             } catch (error) {
+                hideLoading();
                 console.error('Error checking active phases:', error);
                 
                 if (error.message.includes('Unauthorized') || error.message.includes('401')) {
@@ -460,8 +423,10 @@ document.addEventListener('DOMContentLoaded', async () => {
                 }
                 
                 // Check for active phases
+                showLoading();
                 console.log('Verificando fases activas...');
                 const activePhases = await window.api.getActivePhases();
+                hideLoading();
                 console.log('Active phases:', activePhases);
                 
                 if (activePhases.hasActivePeriod) {
@@ -484,17 +449,17 @@ document.addEventListener('DOMContentLoaded', async () => {
                     }
                 ], async (formData) => {
                     try {
+                        showLoading();
                         console.log('Sending period data:', formData);
                         const response = await window.api.registerPeriod(formData.startDate);
                         console.log('Period registered successfully:', response);
+                        
+                        // Reload active phases to show the new one
+                        await loadActivePhases();
+                        hideLoading();
                         showAlert('Periodo registrado correctamente');
-                        
-                        // Reload active phases to show the new one
-                        await loadActivePhases();
-                        
-                        // Reload active phases to show the new one
-                        await loadActivePhases();
                     } catch (error) {
+                        hideLoading();
                         console.error('Error registering period:', error);
                         
                         if (error.message.includes('Unauthorized') || error.message.includes('401')) {
@@ -505,6 +470,7 @@ document.addEventListener('DOMContentLoaded', async () => {
                     }
                 });
             } catch (error) {
+                hideLoading();
                 console.error('Error checking active phases:', error);
                 
                 if (error.message.includes('Unauthorized') || error.message.includes('401')) {
@@ -523,13 +489,13 @@ document.addEventListener('DOMContentLoaded', async () => {
                 {
                     label: 'Fecha',
                     type: 'date',
-                    name: 'date',
+                    name: 'eventDate',
                     required: true
                 },
                 {
                     label: 'Tipo de anticonceptivo',
                     type: 'text',
-                    name: 'type',
+                    name: 'method',
                     placeholder: 'Ej: Pastilla, Inyección, DIU...',
                     required: true
                 },
@@ -541,9 +507,36 @@ document.addEventListener('DOMContentLoaded', async () => {
                     required: false
                 }
             ], async (formData) => {
-                console.log('Contraceptive data:', formData);
-                // TODO: Send to backend API
-                showAlert('Anticonceptivo registrado correctamente');
+                try {
+                    // Check if backend token exists
+                    const token = localStorage.getItem('token');
+                    if (!token) {
+                        showAlert('Tu sesión ha expirado. Por favor cierra sesión y vuelve a iniciar sesión.');
+                        return;
+                    }
+                    
+                    showLoading();
+                    console.log('Sending contraceptive data:', formData);
+                    const response = await window.api.registerContraceptive(
+                        formData.eventDate,
+                        formData.method,
+                        formData.notes
+                    );
+                    console.log('Contraceptive event registered successfully:', response);
+                    hideLoading();
+                    showAlert('Anticonceptivo registrado correctamente');
+                } catch (error) {
+                    hideLoading();
+                    console.error('Error registering contraceptive event:', error);
+                    
+                    if (error.message.includes('Unauthorized') || error.message.includes('401')) {
+                        showAlert('Tu sesión ha expirado. Por favor cierra sesión y vuelve a iniciar sesión para continuar.');
+                    } else if (error.message.includes('not part of a couple') || error.message.includes('no pertenece')) {
+                        showAlert('Debes estar emparejado/a para registrar eventos anticonceptivos.');
+                    } else {
+                        showAlert('Error al registrar anticonceptivo: ' + error.message);
+                    }
+                }
             });
         });
     }
@@ -555,7 +548,7 @@ document.addEventListener('DOMContentLoaded', async () => {
                 {
                     label: 'Fecha del encuentro',
                     type: 'date',
-                    name: 'date',
+                    name: 'eventDate',
                     required: true
                 },
                 {
@@ -576,9 +569,36 @@ document.addEventListener('DOMContentLoaded', async () => {
                     required: false
                 }
             ], async (formData) => {
-                console.log('Intimacy data:', formData);
-                // TODO: Send to backend API
-                showAlert('Encuentro registrado correctamente');
+                try {
+                    // Check if backend token exists
+                    const token = localStorage.getItem('token');
+                    if (!token) {
+                        showAlert('Tu sesión ha expirado. Por favor cierra sesión y vuelve a iniciar sesión.');
+                        return;
+                    }
+                    
+                    showLoading();
+                    console.log('Sending intimacy data:', formData);
+                    const response = await window.api.registerIntimacy(
+                        formData.eventDate,
+                        formData.usedCondom,
+                        formData.notes
+                    );
+                    console.log('Intimacy event registered successfully:', response);
+                    hideLoading();
+                    showAlert('Encuentro íntimo registrado correctamente');
+                } catch (error) {
+                    hideLoading();
+                    console.error('Error registering intimacy event:', error);
+                    
+                    if (error.message.includes('Unauthorized') || error.message.includes('401')) {
+                        showAlert('Tu sesión ha expirado. Por favor cierra sesión y vuelve a iniciar sesión para continuar.');
+                    } else if (error.message.includes('not part of a couple') || error.message.includes('no pertenece')) {
+                        showAlert('Debes estar emparejado/a para registrar eventos de intimidad.');
+                    } else {
+                        showAlert('Error al registrar encuentro: ' + error.message);
+                    }
+                }
             });
         });
     }
@@ -652,4 +672,184 @@ document.addEventListener('DOMContentLoaded', async () => {
     
     // Load active phases after everything is initialized
     loadActivePhases();
+    
+    // Load event history
+    loadEventHistory();
+    
+    // Filter buttons
+    const filterButtons = document.querySelectorAll('.filter-btn');
+    filterButtons.forEach(btn => {
+        btn.addEventListener('click', () => {
+            // Update active state
+            filterButtons.forEach(b => {
+                b.classList.remove('bg-pink-500', 'text-white');
+                b.classList.add('bg-white', 'text-gray-700');
+            });
+            btn.classList.remove('bg-white', 'text-gray-700');
+            btn.classList.add('bg-pink-500', 'text-white');
+            
+            // Filter events
+            const filter = btn.getAttribute('data-filter');
+            filterEvents(filter);
+        });
+    });
 });
+
+// Current filter state
+let currentFilter = 'ovulation';
+let allEvents = [];
+
+// Load all events
+async function loadEventHistory() {
+    try {
+        const token = localStorage.getItem('token');
+        if (!token) {
+            document.getElementById('eventsContainer').innerHTML = `
+                <div class="bg-white/50 rounded-xl p-4 text-center text-gray-500 text-sm">
+                    Inicia sesión para ver tu historial
+                </div>
+            `;
+            return;
+        }
+        
+        showLoading();
+        
+        // Fetch all event types in parallel
+        const [intimacyEvents, contraceptiveEvents, allPhases] = await Promise.all([
+            window.api.getIntimacyEvents().catch(() => []),
+            window.api.getContraceptiveEvents().catch(() => []),
+            window.api.getAllPhases().catch(() => [])
+        ]);
+        
+        // Separate ovulation and period from allPhases
+        const ovulationPhases = allPhases.filter(p => p.phase_type === 'ovulation');
+        const periodPhases = allPhases.filter(p => p.phase_type === 'period');
+        
+        // Combine all events with type labels
+        allEvents = [
+            ...intimacyEvents.map(e => ({ ...e, type: 'intimacy', date: e.event_date })),
+            ...contraceptiveEvents.map(e => ({ ...e, type: 'contraceptive', date: e.event_date })),
+            ...ovulationPhases.map(e => ({ ...e, type: 'ovulation', date: e.start_date })),
+            ...periodPhases.map(e => ({ ...e, type: 'period', date: e.start_date }))
+        ];
+        
+        // Sort by date (most recent first)
+        allEvents.sort((a, b) => new Date(b.date) - new Date(a.date));
+        
+        hideLoading();
+        
+        // Display filtered events based on current filter
+        filterEvents(currentFilter);
+    } catch (error) {
+        hideLoading();
+        console.error('Error loading event history:', error);
+        document.getElementById('eventsContainer').innerHTML = `
+            <div class="bg-white/50 rounded-xl p-4 text-center text-red-500 text-sm">
+                Error al cargar el historial
+            </div>
+        `;
+    }
+}
+
+// Filter events
+function filterEvents(filter) {
+    currentFilter = filter;
+    const filtered = allEvents.filter(e => e.type === filter);
+    displayEvents(filtered);
+}
+
+// Display events
+function displayEvents(events) {
+    const container = document.getElementById('eventsContainer');
+    
+    if (events.length === 0) {
+        container.innerHTML = `
+            <div class="bg-white/50 rounded-xl p-4 text-center text-gray-500 text-sm">
+                No hay registros de ${getFilterLabel(currentFilter)}
+            </div>
+        `;
+        return;
+    }
+    
+    container.innerHTML = events.map(event => {
+        const icon = getEventIcon(event.type);
+        const title = getEventTitle(event);
+        const details = getEventDetails(event);
+        const dateStr = formatDate(event.date);
+        
+        return `
+            <div class="bg-white rounded-xl p-4 shadow-sm">
+                <div class="flex items-start gap-3">
+                    <div class="flex-shrink-0">
+                        ${icon}
+                    </div>
+                    <div class="flex-1 min-w-0">
+                        <h4 class="text-sm font-semibold text-gray-800 mb-1">${title}</h4>
+                        <p class="text-xs text-gray-600 mb-1">${dateStr}</p>
+                        ${details ? `<p class="text-xs text-gray-500 mt-2">${details}</p>` : ''}
+                    </div>
+                </div>
+            </div>
+        `;
+    }).join('');
+}
+
+// Get event icon
+function getEventIcon(type) {
+    const icons = {
+        ovulation: `<svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#ff69b4" stroke-width="2" class="flex-shrink-0">
+            <circle cx="12" cy="12" r="10"></circle>
+            <circle cx="12" cy="12" r="3"></circle>
+        </svg>`,
+        period: `<svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#ff69b4" stroke-width="2" class="flex-shrink-0">
+            <path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"></path>
+        </svg>`,
+        intimacy: `<svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#ff69b4" stroke-width="2" class="flex-shrink-0">
+            <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path>
+        </svg>`,
+        contraceptive: `<svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#ff69b4" stroke-width="2" class="flex-shrink-0">
+            <rect x="3" y="3" width="18" height="18" rx="2"></rect>
+            <path d="M9 12h6"></path>
+            <path d="M12 9v6"></path>
+        </svg>`
+    };
+    return icons[type] || '';
+}
+
+// Get event title
+function getEventTitle(event) {
+    const titles = {
+        ovulation: 'Ovulación',
+        period: 'Periodo',
+        intimacy: 'Encuentro Íntimo',
+        contraceptive: 'Anticonceptivo'
+    };
+    return titles[event.type] || 'Evento';
+}
+
+// Get event details
+function getEventDetails(event) {
+    switch (event.type) {
+        case 'ovulation':
+        case 'period':
+            return event.end_date ? `Desde ${formatDate(event.start_date)} hasta ${formatDate(event.end_date)}` : 'En curso';
+        case 'intimacy':
+            const condom = event.used_condom ? 'Con protección' : 'Sin protección';
+            return event.notes ? `${condom} - ${event.notes}` : condom;
+        case 'contraceptive':
+            return event.notes ? `${event.method} - ${event.notes}` : event.method;
+        default:
+            return '';
+    }
+}
+
+// Get filter label
+function getFilterLabel(filter) {
+    const labels = {
+        ovulation: 'ovulación',
+        period: 'periodo',
+        intimacy: 'intimidad',
+        contraceptive: 'anticonceptivo'
+    };
+    return labels[filter] || '';
+}
