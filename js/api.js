@@ -130,6 +130,30 @@ async function getAllPhases() {
     return await apiRequest('/cycle/all', 'GET');
 }
 
+// Get my couple information
+async function getMyCouple() {
+    return await apiRequest('/couples/me', 'GET');
+}
+
+// Join couple using invite code
+async function joinCouple(inviteCode) {
+    return await apiRequest('/couples/join', 'POST', {
+        inviteCode: inviteCode
+    });
+}
+
+// Set relationship start date
+async function setRelationshipStartDate(startDate) {
+    return await apiRequest('/couples/relationship-date', 'POST', {
+        start_date: startDate
+    });
+}
+
+// Leave/terminate couple relationship
+async function leaveCouple() {
+    return await apiRequest('/couples/leave', 'DELETE');
+}
+
 // Close active ovulation
 async function closeActiveOvulation(endDate) {
     return await apiRequest('/cycle/active/ovulation/close', 'PATCH', {
@@ -205,6 +229,10 @@ window.api = {
     logoutFromBackend,
     getActivePhases,
     getAllPhases,
+    getMyCouple,
+    joinCouple,
+    setRelationshipStartDate,
+    leaveCouple,
     closeActiveOvulation,
     closeActivePeriod,
     registerOvulation,
