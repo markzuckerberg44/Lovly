@@ -120,6 +120,25 @@ async function apiRequest(endpoint, method = 'GET', data = null) {
 // CYCLE & WELLNESS API FUNCTIONS
 // ========================================
 
+// Get active phases (ovulation or period)
+async function getActivePhases() {
+    return await apiRequest('/cycle/active', 'GET');
+}
+
+// Close active ovulation
+async function closeActiveOvulation(endDate) {
+    return await apiRequest('/cycle/active/ovulation/close', 'PATCH', {
+        end_date: endDate
+    });
+}
+
+// Close active period
+async function closeActivePeriod(endDate) {
+    return await apiRequest('/cycle/active/period/close', 'PATCH', {
+        end_date: endDate
+    });
+}
+
 // Register ovulation
 async function registerOvulation(startDate) {
     // Backend obtiene user_id del JWT y couple_id de la BD automáticamente
@@ -166,6 +185,9 @@ window.api = {
     loginToBackend,
     registerToBackend,
     logoutFromBackend,
+    getActivePhases,
+    closeActiveOvulation,
+    closeActivePeriod,
     registerOvulation,
     registerPeriod,
     registerContraceptive,
