@@ -119,7 +119,18 @@ document.addEventListener('DOMContentLoaded', async () => {
             
             if (error) throw error;
             
-            console.log('Login successful:', data.user);
+            console.log('Login successful in Supabase:', data.user);
+            
+            // Now login to backend to get JWT token
+            try {
+                const backendData = await window.api.loginToBackend(email, password);
+                console.log('✅ Login successful in backend');
+                console.log('Token guardado:', localStorage.getItem('token'));
+            } catch (backendError) {
+                console.error('❌ Backend login error:', backendError);
+                showError(loginError, 'Error al conectar con el servidor. Por favor intenta de nuevo.');
+                return; // Don't redirect if backend login fails
+            }
             
             // Redirect to home page
             window.location.href = 'home.html';
@@ -209,6 +220,15 @@ document.addEventListener('DOMContentLoaded', async () => {
             if (profileError) throw profileError;
             
             console.log('Profile created successfully');
+            
+            // Step 4: Register in backend to get JWT token
+            try {
+                await window.api.registerToBackend(email, password, name);
+                console.log('Backend registration successful');
+            } catch (backendError) {
+                console.error('Backend registration error:', backendError);
+                // Continue anyway, user can login later
+            }
             
             // Success message
             showAlert(`¡Cuenta creada exitosamente, ${name}!\n\nTu código de invitación: ${inviteCode}\n\nRevisa tu email para confirmar tu cuenta.`);

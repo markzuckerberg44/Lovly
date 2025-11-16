@@ -118,6 +118,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     const menuOverlay = document.getElementById('menuOverlay');
     const sideMenu = document.getElementById('sideMenu');
     const logoutBtn = document.getElementById('logoutBtn');
+    const invitePartnerBtn = document.getElementById('invitePartnerBtn');
     
     // Open menu
     menuBtn.addEventListener('click', (e) => {
@@ -140,10 +141,18 @@ document.addEventListener('DOMContentLoaded', async () => {
     // Close menu with overlay
     menuOverlay.addEventListener('click', closeMenu);
     
+    // Invite partner button
+    invitePartnerBtn.addEventListener('click', () => {
+        window.location.href = 'invite.html';
+    });
+    
     // Logout functionality
     logoutBtn.addEventListener('click', async () => {
         showConfirm('¿Deseas cerrar sesión?', async () => {
             const { error } = await supabase.auth.signOut();
+            
+            // Also logout from backend
+            window.api.logoutFromBackend();
             
             if (error) {
                 console.error('Error signing out:', error);

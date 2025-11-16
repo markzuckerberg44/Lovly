@@ -121,6 +121,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     const menuOverlay = document.getElementById('menuOverlay');
     const sideMenu = document.getElementById('sideMenu');
     const logoutBtn = document.getElementById('logoutBtn');
+    const invitePartnerBtn = document.getElementById('invitePartnerBtn');
     
     // Open menu
     menuBtn.addEventListener('click', (e) => {
@@ -143,10 +144,18 @@ document.addEventListener('DOMContentLoaded', async () => {
     // Close menu with overlay
     menuOverlay.addEventListener('click', closeMenu);
     
+    // Invite partner button
+    invitePartnerBtn.addEventListener('click', () => {
+        window.location.href = 'invite.html';
+    });
+    
     // Logout functionality
     logoutBtn.addEventListener('click', async () => {
         showConfirm('¿Deseas cerrar sesión?', async () => {
             const { error } = await supabase.auth.signOut();
+            
+            // Also logout from backend
+            window.api.logoutFromBackend();
             
             if (error) {
                 console.error('Error signing out:', error);
@@ -173,9 +182,27 @@ document.addEventListener('DOMContentLoaded', async () => {
                     required: true
                 }
             ], async (formData) => {
-                console.log('Ovulation data:', formData);
-                // TODO: Send to backend API
-                showAlert('Ovulación registrada correctamente');
+                try {
+                    // Check if backend token exists
+                    const token = localStorage.getItem('token');
+                    if (!token) {
+                        showAlert('Tu sesión ha expirado. Por favor cierra sesión y vuelve a iniciar sesión.');
+                        return;
+                    }
+                    
+                    console.log('Sending ovulation data:', formData);
+                    const response = await window.api.registerOvulation(formData.startDate);
+                    console.log('Ovulation registered successfully:', response);
+                    showAlert('Ovulación registrada correctamente');
+                } catch (error) {
+                    console.error('Error registering ovulation:', error);
+                    
+                    if (error.message.includes('Unauthorized') || error.message.includes('401')) {
+                        showAlert('Tu sesión ha expirado. Por favor cierra sesión y vuelve a iniciar sesión para continuar.');
+                    } else {
+                        showAlert('Error al registrar ovulación: ' + error.message);
+                    }
+                }
             });
         });
     }
@@ -191,9 +218,27 @@ document.addEventListener('DOMContentLoaded', async () => {
                     required: true
                 }
             ], async (formData) => {
-                console.log('Period data:', formData);
-                // TODO: Send to backend API
-                showAlert('Periodo registrado correctamente');
+                try {
+                    // Check if backend token exists
+                    const token = localStorage.getItem('token');
+                    if (!token) {
+                        showAlert('Tu sesión ha expirado. Por favor cierra sesión y vuelve a iniciar sesión.');
+                        return;
+                    }
+                    
+                    console.log('Sending period data:', formData);
+                    const response = await window.api.registerPeriod(formData.startDate);
+                    console.log('Period registered successfully:', response);
+                    showAlert('Periodo registrado correctamente');
+                } catch (error) {
+                    console.error('Error registering period:', error);
+                    
+                    if (error.message.includes('Unauthorized') || error.message.includes('401')) {
+                        showAlert('Tu sesión ha expirado. Por favor cierra sesión y vuelve a iniciar sesión para continuar.');
+                    } else {
+                        showAlert('Error al registrar periodo: ' + error.message);
+                    }
+                }
             });
         });
     }
