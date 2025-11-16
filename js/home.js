@@ -100,11 +100,13 @@ document.addEventListener('DOMContentLoaded', async () => {
             this.classList.remove('text-gray-400');
             this.classList.add('text-pink-500');
             
-            // TODO: Navigate to different pages
-            console.log('Navigate to:', page);
-            
-            // For now, just show an alert
-            if (page !== 'home') {
+            // Navigate to pages
+            if (page === 'home') {
+                // Already on this page
+                return;
+            } else if (page === 'cycle') {
+                window.location.href = 'cycle.html';
+            } else {
                 showAlert(`Página "${page}" en construcción`);
             }
         });
