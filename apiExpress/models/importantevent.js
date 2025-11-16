@@ -4,7 +4,9 @@ const { Model } = require("sequelize");
 module.exports = (sequelize, DataTypes) => {
   class ImportantEvent extends Model {
     static associate(models) {
-      //Nota: Definir asociaciones aquí con Parejas
+      ImportantEvent.belongsTo(Couple, {
+  foreignKey: 'couple_id',
+});
     }
   }
 

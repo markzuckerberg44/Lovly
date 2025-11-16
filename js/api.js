@@ -3,6 +3,7 @@
 // ========================================
 
 const API_BASE_URL = 'https://lovlyciclo-production.up.railway.app';
+const API_EVENTS_BASE_URL = "http://localhost:3004"
 
 // Helper function to get auth token from localStorage (backend JWT)
 async function getAuthToken() {
@@ -197,7 +198,43 @@ async function registerIntimacy(eventDate, usedCondom, notes) {
 async function getIntimacyEvents() {
     return await apiRequest('/intimacy-events', 'GET');
 }
+async function eventsApiRequest(endpoint, method = 'GET', data = null) {
+    try {
+        const options = {
+            method,
+            headers: {
+                'Content-Type': 'application/json'
+            }
+        };
 
+        if (data) {
+            options.body = JSON.stringify(data);
+        }
+
+        const response = await fetch(`${API_EVENTS_BASE_URL}${endpoint}`, options);
+
+        if (!response.ok) {
+            const err = await response.json().catch(() => ({}));
+            throw new Error(err.message || "Error en API de eventos");
+        }
+
+        return await response.json();
+    } catch (error) {
+        console.error("Events API error:", error);
+        throw error;
+    }
+}
+async function getImportantEvents(coupleId) {
+    return await eventsApiRequest(`/events?couple_id=${coupleId}`, 'GET');
+}
+
+async function getImportantEventById(id) {
+    return await eventsApiRequest(`/events/${id}`, 'GET');
+}
+
+async function createImportantEvent(eventData) {
+    return await eventsApiRequest(`/events`, 'POST', eventData);
+}
 // Export functions to window object for global access
 window.api = {
     loginToBackend,
@@ -214,3 +251,6 @@ window.api = {
     registerIntimacy,
     getIntimacyEvents
 };
+window.api.getImportantEvents = getImportantEvents;
+window.api.getImportantEventById = getImportantEventById;
+window.api.createImportantEvent = createImportantEvent;
