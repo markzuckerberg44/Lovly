@@ -34,7 +34,7 @@ async function loginToBackend(email, password) {
         }
         
         const data = await response.json();
-        console.log('✅ Backend login exitoso:', data);
+        console.log('Backend login exitoso:', data);
         
         // Save backend token to localStorage
         localStorage.setItem('token', data.accessToken);
@@ -42,7 +42,7 @@ async function loginToBackend(email, password) {
         
         return data;
     } catch (error) {
-        console.error('❌ Backend Login Error:', error);
+        console.error('Backend Login Error:', error);
         throw error;
     }
 }
@@ -65,7 +65,7 @@ async function registerToBackend(email, password, fullName) {
         }
         
         const data = await response.json();
-        console.log('✅ Backend register exitoso:', data);
+        console.log('Backend register exitoso:', data);
         
         // Save backend token to localStorage
         localStorage.setItem('token', data.accessToken);
@@ -73,7 +73,7 @@ async function registerToBackend(email, password, fullName) {
         
         return data;
     } catch (error) {
-        console.error('❌ Backend Register Error:', error);
+        console.error('Backend Register Error:', error);
         throw error;
     }
 }

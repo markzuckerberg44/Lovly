@@ -213,7 +213,7 @@ document.addEventListener('DOMContentLoaded', async () => {
                 const phaseCard = document.createElement('div');
                 phaseCard.className = 'bg-gradient-to-br from-pink-50 to-purple-50 rounded-xl p-4 border border-pink-200';
                 
-                const phaseTitle = phase.phase_type === 'ovulation' ? '🌸 Ovulación Activa' : '🩸 Periodo Activo';
+                const phaseTitle = phase.phase_type === 'ovulation' ? 'Ovulación Activa' : 'Periodo Activo';
                 const phaseColor = phase.phase_type === 'ovulation' ? 'text-purple-600' : 'text-pink-600';
                 
                 phaseCard.innerHTML = `
@@ -312,7 +312,7 @@ document.addEventListener('DOMContentLoaded', async () => {
                 const phaseCard = document.createElement('div');
                 phaseCard.className = 'bg-gradient-to-br from-pink-50 to-purple-50 rounded-xl p-4 border border-pink-200';
                 
-                const phaseTitle = phase.phase_type === 'ovulation' ? '🌸 Ovulación Activa' : '🩸 Periodo Activo';
+                const phaseTitle = phase.phase_type === 'ovulation' ? 'Ovulación Activa' : 'Periodo Activo';
                 const phaseColor = phase.phase_type === 'ovulation' ? 'text-purple-600' : 'text-pink-600';
                 
                 phaseCard.innerHTML = `

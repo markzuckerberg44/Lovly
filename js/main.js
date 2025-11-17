@@ -124,10 +124,10 @@ document.addEventListener('DOMContentLoaded', async () => {
             // Now login to backend to get JWT token
             try {
                 const backendData = await window.api.loginToBackend(email, password);
-                console.log('✅ Login successful in backend');
+                console.log('Login successful in backend');
                 console.log('Token guardado:', localStorage.getItem('token'));
             } catch (backendError) {
-                console.error('❌ Backend login error:', backendError);
+                console.error('Backend login error:', backendError);
                 showError(loginError, 'Error al conectar con el servidor. Por favor intenta de nuevo.');
                 return; // Don't redirect if backend login fails
             }
