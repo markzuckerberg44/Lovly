@@ -3,7 +3,7 @@
 // ========================================
 
 const API_BASE_URL = 'https://lovlyciclo-production.up.railway.app';
-const LOCAL_EVENTS_URL = "http://localhost:3004";
+const LOCAL_EVENTS_URL = 'https://lovlyciclo-production.up.railway.app';
 
 // Helper function to get auth token from localStorage (backend JWT)
 async function getAuthToken() {

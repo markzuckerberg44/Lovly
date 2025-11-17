@@ -142,6 +142,8 @@ document.addEventListener('DOMContentLoaded', async () => {
                 window.location.href = 'home.html';
             } else if (page === 'cycle') {
                 window.location.href = 'cycle.html';
+            } else if (page === 'events') {
+                window.location.href = 'events.html';
             } else {
                 showAlert(`Página "${page}" en construcción`);
             }

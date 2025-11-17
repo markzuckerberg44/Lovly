@@ -125,6 +125,8 @@ document.addEventListener('DOMContentLoaded', async () => {
             } else if (page === 'cycle') {
                 // Already on this page
                 return;
+            } else if (page === 'events') {
+                window.location.href = 'events.html';
             } else {
                 showAlert(`Página "${page}" en construcción`);
             }
