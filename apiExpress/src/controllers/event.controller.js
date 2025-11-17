@@ -76,18 +76,6 @@
  */
 const { ImportantEvent } = require("../../models");
 
-exports.getAllEventsByDate = async (req, res) => {
-  try {
-    const events = await ImportantEvent.findAll({
-      order: [["event_date", "ASC"]],
-    });
-
-    res.json(events);
-  } catch (error) {
-    console.error("Error fetching events:", error);
-    res.status(500).json({ message: "Error fetching events" });
-  }
-};
 
 exports.getEventById = async (req, res) => {
   try {

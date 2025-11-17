@@ -225,15 +225,15 @@ async function eventsApiRequest(endpoint, method = 'GET', data = null) {
     }
 }
 async function getImportantEvents(coupleId) {
-    return await eventsApiRequest(`/events?couple_id=${coupleId}`, 'GET');
+    return await eventsApiRequest(`/important-events?couple_id=${coupleId}`, 'GET');
 }
 
 async function getImportantEventById(id) {
-    return await eventsApiRequest(`/events/${id}`, 'GET');
+    return await eventsApiRequest(`/important-events/${id}`, 'GET');
 }
 
 async function createImportantEvent(eventData) {
-    return await eventsApiRequest(`/events`, 'POST', eventData);
+    return await eventsApiRequest(`/important-events`, 'POST', eventData);
 }
 // Export functions to window object for global access
 window.api = {
