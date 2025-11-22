@@ -4,9 +4,9 @@ const cors = require('cors');
 const app = express();
 const { Pool } = require('pg');
 const port = process.env.PORT || 3004;
-const eventRoutes = require("./src/routes/event.routes");
+const eventRoutes = require("./routes/event.routes");
 const swaggerUi = require("swagger-ui-express");
-const swaggerSpec = require("./src/config/swagger");
+const swaggerSpec = require("../config/swagger");
 
 
 

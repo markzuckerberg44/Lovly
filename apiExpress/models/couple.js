@@ -1,16 +1,20 @@
-import { DataTypes } from "sequelize";
-import sequelize from "../config/db.js";
+const { Model } = require("sequelize");
 
-const Couple = sequelize.define("Couple", {
-  id: {
-    type: DataTypes.UUID,
-    primaryKey: true,
-  },
-  created_at: DataTypes.DATE,
-  relationship_start_date: DataTypes.DATE
-}, {
-  tableName: "couples",
-  timestamps: false,
-});
+module.exports = (sequelize, DataTypes) => { 
 
-export default Couple;
+  const Couple = sequelize.define("Couple", {
+    id: {
+      type: DataTypes.UUID,
+      primaryKey: true,
+      allowNull: false, 
+    },
+    created_at: DataTypes.DATE,
+    relationship_start_date: DataTypes.DATE
+  }, {
+    tableName: "couples",
+    timestamps: false,
+  });
+
+
+  return Couple;
+};

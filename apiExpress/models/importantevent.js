@@ -4,9 +4,9 @@ const { Model } = require("sequelize");
 module.exports = (sequelize, DataTypes) => {
   class ImportantEvent extends Model {
     static associate(models) {
-      ImportantEvent.belongsTo(Couple, {
-  foreignKey: 'couple_id',
-});
+     ImportantEvent.belongsTo(models.Couple, { 
+        foreignKey: 'couple_id',
+      });
     }
   }
 
@@ -50,6 +50,7 @@ module.exports = (sequelize, DataTypes) => {
       modelName: "ImportantEvent",
       tableName: "important_events",
       timestamps: false,
+      underscored: true,
     }
   );
 
