@@ -1,9 +1,9 @@
 Grupo 8
 ------------------------------------------------------------
-Mauricio Muñoz - 21542213-5 //
-Julian Honores - 21328088-0 //
-Ien Zavala - 21216002-4 //
-Carlos Tapia Paredes - 21458544-8 //
+Mauricio Muñoz - 21542213-5 <br>
+Julian Honores - 21328088-0 <br>
+Ien Zavala - 21216002-4 <br>
+Carlos Tapia Paredes - 21458544-8 <br>
 ------------------------------------------------------------
 ⋄ Tecnologías y bases de datos utilizadas:
 FastApi, Express, NestJS, Railway, Supabase, TailwindCSS
